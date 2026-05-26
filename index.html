@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F7F3EE">
+<title>나만의 글쓰기 레시피는?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Limgul';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/Limgul.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mulmaru';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-4@1.1/Mulmaru.woff2') format('woff2');
+  font-weight: normal;
+  font-display: swap;
+}
+</style>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --cream:    #F7F3EE;
+  --cream2:   #EEE8DC;
+  --cream3:   #E4DDD0;
+  --brown:    #2D1A0E;
+  --brown2:   #5A3820;
+  --muted:    #8A7A6A;
+  --blue:     #7CB0CF;
+  --blue-dk:  #5A90AF;
+  --blue-l:   #C8E4F4;
+  --coral:    #D56858;
+  --coral-dk: #A84A3A;
+  --coral-l:  #F4C4BC;
+  --yellow:   #F0C030;
+  --yellow-dk:#C09010;
+  --green:    #6DC13A;
+  --green-dk: #4A8A28;
+  --red:      #D56858;
+  --red-dk:   #A84A3A;
+  --card:     #FFFFFF;
+  --border:   #DDD0C0;
+  --border-dk:#BBA880;
+  --sat:      env(safe-area-inset-top, 0px);
+  --sab:      env(safe-area-inset-bottom, 0px);
+}
+
+/* ── 레이아웃: 모바일 393px 고정, 데스크탑 양옆 패턴 ─────── */
+html {
+  height: 100%;
+  height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+  background:#F7F3EE url('images/background.png') repeat;
+  background-size:1600px auto;
+  display:flex; align-items:center; justify-content:center;
+}
+
+html::before {
+  content:''; position:fixed; inset:0;
+  background:rgba(247,243,238,0.65);
+  pointer-events:none; z-index:0;
+}
+
+body {
+  height: 100%; height: 100dvh;
+  max-height:896px;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: 'Limgul', sans-serif;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width:414px; width:100%; margin:0 auto;
+  position:relative; z-index:1;
+  box-shadow:0 0 24px rgba(0,0,0,0.12);
+}
+
+/* 배경 도트 */
+body::after {
+  content:''; position:absolute; inset:0;
+  background-image:radial-gradient(circle,rgba(200,160,80,0.12) 1.5px,transparent 1.5px);
+  background-size:22px 22px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── 브랜드 바 ────────────────────────────────────────── */
+.brand-bar {
+  flex-shrink: 0;
+  background: var(--brown);
+  padding: calc(8px + var(--sat)) 20px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 3px solid #1A0800;
+  z-index: 100;
+}
+.brand-logo   { font-family:'Press Start 2P',monospace; font-size:8px; color:var(--yellow); letter-spacing:0.1em; }
+.brand-season { font-family:'Press Start 2P',monospace; font-size:6px; color:var(--muted);  letter-spacing:0.15em; }
+
+/* ── 티커 ──────────────────────────────────────────────── */
+.ticker {
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 100%;
+  padding: 6px 0;
+  border-top: 2px solid; border-bottom: 2px solid;
+  z-index: 100;
+}
+.ticker-top    { background:var(--blue);  border-color:var(--blue-dk);  }
+.ticker-bottom { background:var(--coral); border-color:var(--coral-dk); }
+
+.ticker-track { display:flex; white-space:nowrap; will-change:transform; }
+.ticker-top    .ticker-track { animation:tick-left  26s linear infinite; }
+.ticker-bottom .ticker-track { animation:tick-right 26s linear infinite; }
+
+.ticker-track span {
+  font-family:'Press Start 2P',monospace;
+  font-size:7px; letter-spacing:0.1em;
+  padding:0 28px; color:#fff; flex-shrink:0;
+}
+@keyframes tick-left  { from{transform:translateX(0)} to{transform:translateX(-33.333%)} }
+@keyframes tick-right { from{transform:translateX(-33.333%)} to{transform:translateX(0)} }
+
+/* ── 중앙 콘텐츠 (남은 공간 차지) ─────────────────────── */
+.main {
+  flex: 1;
+  min-height: 0;
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center;
+  /* 모바일 기준 16px, 데스크탑에서만 넓어짐 */
+  padding: clamp(8px, 2dvh, 20px) 16px;
+  max-width: 480px; margin: 0 auto; width: 100%;
+  gap: clamp(8px, 1.5dvh, 18px);
+  overflow: hidden;
+}
+
+/* ── 버거 스테이지 ──────────────────────────────────────── */
+.burger-stage {
+  position: relative;
+  /* 390px 폰 기준 60vw = 234px, 최소 140px, 최대 260px */
+  width: clamp(120px, 48vw, 260px);
+  height: clamp(100px, 40vw, 240px);
+  flex-shrink: 0;
+}
+
+/* 버거 이미지 — 기본 숨김 */
+.b-layer {
+  position: absolute;
+  left:50%; top:50%;
+  transform: translate(-50%,-50%);
+  width: 100%; height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0s;  /* JS에서 제어 */
+}
+/* 보이는 이미지 */
+.b-layer.visible {
+  opacity: 1;
+  animation: b-idle 3.5s ease-in-out infinite;
+}
+/* 나가는 이미지 */
+.b-layer.leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: none;
+}
+/* 들어오는 이미지 */
+.b-layer.entering {
+  opacity: 1;
+  animation: b-enter 0.45s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes b-idle {
+  0%,100% { transform:translate(-50%,-50%) translateY(0); }
+  50%      { transform:translate(-50%,-50%) translateY(-6px); }
+}
+@keyframes b-enter {
+  0%   { opacity:0; transform:translate(-50%,-50%) translateY(-20px) scale(0.95); }
+  60%  { opacity:1; }
+  80%  { transform:translate(-50%,-50%) translateY(3px) scale(1.01); }
+  100% { opacity:1; transform:translate(-50%,-50%) translateY(0) scale(1); }
+}
+
+/* ── 히어로 / 타이틀 ─────────────────────────────────── */
+.hero { 
+  display:flex; 
+  flex-direction:column; 
+  align-items:center; 
+  gap:24px;
+}
+
+.title-block { 
+  text-align:center; 
+}
+
+.title-main {
+  font-family:'Mulmaru', sans-serif;
+  line-height:1.1;
+  letter-spacing:-0.03em;
+}
+
+.title-line-1,
+.title-line-2 {
+  font-size: clamp(24px, 8vw, 30px);
+}
+
+.title-line-1 {
+  color: var(--coral);
+  text-shadow: 1px 1px 0 var(--coral-dk);
+}
+
+.title-line-2 {
+  color: var(--coral);
+  text-shadow: 1px 1px 0 var(--coral-dk);
+}
+
+.blue-text {
+  color: var(--blue);
+  text-shadow: 1px 1px 0 var(--blue-dk);
+}
+
+.title-sub {
+  margin-top:10px;
+  font-family:'Mulmaru', sans-serif;
+  font-size:clamp(8px, 2.0vw, 12px);
+  color:#8e7961;
+  letter-spacing:0.02em;
+}
+
+/* ── 레이어 칩 ─────────────────────────────────────────── */
+.layer-chips { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; }
+.layer-chip {
+  display:flex; align-items:center; gap:4px;
+  padding:4px 8px; border:2px solid; border-radius:0;
+  font-family:'Press Start 2P',monospace; font-size:6px; font-weight:700;
+  box-shadow:2px 2px 0;
+}
+.chip-bun    { background:#FFF5C0; color:var(--brown); border-color:var(--yellow-dk); box-shadow-color:var(--yellow-dk); }
+.chip-patty  { background:#F5E0D0; color:var(--brown); border-color:#8B4020;           }
+.chip-cheese { background:#FFF0C0; color:var(--brown); border-color:var(--yellow-dk);  }
+.chip-veggie { background:#E8F8D8; color:var(--brown); border-color:var(--green-dk);   }
+.chip-sauce  { background:#FFE8E8; color:var(--brown); border-color:var(--red-dk);     }
+
+/* ── 폼 카드 ─────────────────────────────────────────────── */
+.form-card {
+  width:100%;
+  margin-top:8px;
+  max-width: 480px;   /* 모바일 웹앱 기준 */
+  background: var(--card);
+  border: 3px solid var(--border-dk);
+  box-shadow: 0 5px 0 var(--border-dk), 5px 0 0 var(--border), -5px 0 0 var(--border);
+  padding: clamp(14px, 2.5dvh, 24px) 16px;
+  display: flex; flex-direction: column;
+  gap: clamp(10px, 2dvh, 18px);
+}
+
+.field { display:flex; flex-direction:column; }
+.field-label {
+  font-family:'Press Start 2P',monospace; font-size:7px; color:var(--brown);
+  letter-spacing:0.12em; margin-bottom:7px;
+  display:flex; align-items:center; gap:8px;
+}
+.field-label::before {
+  content:''; display:block; width:8px; height:8px;
+  background:var(--coral); box-shadow:2px 2px 0 var(--coral-dk);
+}
+
+/* font-size:16px — iOS 자동줌 방지 */
+.field-input {
+  width:100%; padding:12px 14px; min-height:48px;   /* 터치 타겟 최소 48px */
+  background:var(--cream); border:2px solid var(--border-dk);
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,0.05);
+  color:var(--brown); font-size:12px; font-family:'Limgul',sans-serif;
+  font-weight:700; letter-spacing:0.02em;
+  outline:none; caret-color:var(--coral);
+  -webkit-appearance:none; border-radius:0;
+  transition:border-color 0.12s;
+}
+.field-input::placeholder { color:var(--muted); font-weight:400; font-size:12px; }
+.field-input:focus        { border-color:var(--coral); }
+.field-input.error        { border-color:var(--red); }
+
+.field-meta  { display:flex; justify-content:space-between; align-items:baseline; margin-top:5px; flex-wrap:wrap; gap:4px; }
+.field-hint  { font-size:10px; color:var(--muted); }
+.field-error { font-size:10px; color:var(--red); display:none; font-weight:700; }
+.field-error.show { display:block; }
+.divider     { border:none; border-top:2px dashed var(--border); }
+
+/* ── START 버튼 ─────────────────────────────────────────── */
+.btn-start {
+  width:100%; min-height:52px; padding:14px;
+  background:var(--coral); border:3px solid var(--coral-dk);
+  box-shadow:inset 2px 2px 0 rgba(255,220,210,0.35), 0 5px 0 var(--coral-dk);
+  color:#fff; font-family:'Press Start 2P',monospace;
+  font-size:clamp(9px,2dvh,12px); letter-spacing:0.1em;
+  cursor:pointer; user-select:none; -webkit-user-select:none;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border-radius:0; -webkit-appearance:none;
+  transition:transform 0.06s, box-shadow 0.06s;
+}
+.btn-start:active { transform:translateY(4px); box-shadow:inset 2px 2px 0 rgba(255,220,210,0.35),0 1px 0 var(--coral-dk); }
+@media (hover:hover) { .btn-start:hover { background:#E07868; } }
+.btn-start.loading { opacity:0.7; pointer-events:none; }
+.btn-label   { display:flex; align-items:center; gap:8px; }
+.btn-loading { display:none; font-size:7px; animation:blink 0.55s step-end infinite; }
+.btn-start.loading .btn-label   { display:none; }
+.btn-start.loading .btn-loading { display:block; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ── 애니메이션 ───────────────────────────────────────────── */
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}   60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+
+/* ── 푸터 ─────────────────────────────────────── */
+.footer {
+  text-align: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: var(--muted);
+  line-height: 2.2;
+  letter-spacing: 0.1em;
+}
+
+</style>
+</head>
+<body>
+
+<!-- 장식 이모지 -->
+
+
+<!-- 브랜드 바 -->
+<header class="brand-bar">
+  <span class="brand-logo">K-DEVCON</span>
+  <span class="brand-season">SEASON 1</span>
+</header>
+
+<!-- 상단 티커 (파란색, 좌→우) -->
+<div class="ticker ticker-top" aria-hidden="true">
+  <div class="ticker-track">
+    <span>LET'S BUILD YOUR BURGER &nbsp;·&nbsp; SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; 5 LAYERS · 1 RETROSPECTIVE &nbsp;·&nbsp; BUILD YOUR STACK &nbsp;·&nbsp; LOOK BACK · GAIN INSIGHT · BUILD BETTER &nbsp;·&nbsp; CRAFT YOUR STORY ONE LAYER AT A TIME &nbsp;·&nbsp;</span>
+    <span>LET'S BUILD YOUR BURGER &nbsp;·&nbsp; SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; 5 LAYERS · 1 RETROSPECTIVE &nbsp;·&nbsp; BUILD YOUR STACK &nbsp;·&nbsp; LOOK BACK · GAIN INSIGHT · BUILD BETTER &nbsp;·&nbsp; CRAFT YOUR STORY ONE LAYER AT A TIME &nbsp;·&nbsp;</span>
+    <span>LET'S BUILD YOUR BURGER &nbsp;·&nbsp; SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; 5 LAYERS · 1 RETROSPECTIVE &nbsp;·&nbsp; BUILD YOUR STACK &nbsp;·&nbsp; LOOK BACK · GAIN INSIGHT · BUILD BETTER &nbsp;·&nbsp; CRAFT YOUR STORY ONE LAYER AT A TIME &nbsp;·&nbsp;</span>
+  </div>
+</div>
+
+<!-- 중앙 콘텐츠 -->
+<main class="main">
+
+  <section class="hero">
+    <div class="burger-stage" id="burger-stage"></div>
+
+    <div class="title-block">
+    <div class="title-main">
+      <span class="title-line-1">나만의 <span class="blue-text">글-쓰기</span></span>
+      <span class="title-line-2">레시피는?</span>
+    </div>
+    <div class="title-sub">::: 서준수의 글쓰기 클럽을 통해 확인하세요 :::</div>
+    </div>
+  </section>
+
+  <!-- <div class="layer-chips" aria-label="K-DEVCON">
+    <div class="layer-chip chip-bun">K</div>
+    <div class="layer-chip chip-patty">-</div>
+    <div class="layer-chip chip-cheese">D</div>
+    <div class="layer-chip chip-veggie">E</div>
+    <div class="layer-chip chip-sauce">V</div>
+    <div class="layer-chip chip-bun">C</div>
+    <div class="layer-chip chip-patty">O</div>
+    <div class="layer-chip chip-cheese">N</div>
+  </div> -->
+
+  <div class="form-card" id="form-card">
+
+    <div class="field">
+      <label class="field-label" for="nickname">NICKNAME</label>
+      <input class="field-input" id="nickname" type="text"
+        placeholder="레시피에 표시될 닉네임"
+        maxlength="16"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        enterkeyhint="next" inputmode="text">
+      <div class="field-meta">
+        <span class="field-hint">최대 16자 · 비공개 제출 시 미노출</span>
+        <span class="field-error" id="err-nickname">닉네임을 입력해 주세요</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="code">ENTRY CODE</label>
+      <input class="field-input" id="code" type="text"
+        placeholder="운영진에게 받은 입장코드"
+        maxlength="20"
+        autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+        enterkeyhint="go" inputmode="text">
+      <div class="field-meta">
+        <span class="field-hint">코드가 없으면 운영진에게 문의하세요</span>
+        <span class="field-error" id="err-code">올바른 입장코드를 입력해 주세요</span>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <button class="btn-start" id="btn-start" type="button">
+      <span class="btn-label">START</span>
+      <span class="btn-loading">LOADING</span>
+    </button>
+
+  </div>
+
+  <p class="footer">INSERT CODE TO CONTINUE<br>&copy; Developed by Jisoo &amp; Yeowon</p>
+
+</main>
+
+<!-- 하단 티커 (코랄, 우→좌) -->
+<div class="ticker ticker-bottom" aria-hidden="true">
+  <div class="ticker-track">
+    <span>SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; BUILD YOUR WRITING INTO A BURGER &nbsp;·&nbsp; BUN · PATTY · CHEESE · VEGGIE · SAUCE &nbsp;·&nbsp; SEASON 1 &nbsp;·&nbsp; STACK YOUR LAYERS · TELL YOUR STORY &nbsp;·&nbsp; WHAT KIND OF BURGER ARE YOU? &nbsp;·&nbsp;</span>
+    <span>SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; BUILD YOUR WRITING INTO A BURGER &nbsp;·&nbsp; BUN · PATTY · CHEESE · VEGGIE · SAUCE &nbsp;·&nbsp; SEASON 1 &nbsp;·&nbsp; STACK YOUR LAYERS · TELL YOUR STORY &nbsp;·&nbsp; WHAT KIND OF BURGER ARE YOU? &nbsp;·&nbsp;</span>
+    <span>SEOJOONSOO'S WRITING CLUB × K-DEVCON &nbsp;·&nbsp; BUILD YOUR WRITING INTO A BURGER &nbsp;·&nbsp; BUN · PATTY · CHEESE · VEGGIE · SAUCE &nbsp;·&nbsp; SEASON 1 &nbsp;·&nbsp; STACK YOUR LAYERS · TELL YOUR STORY &nbsp;·&nbsp; WHAT KIND OF BURGER ARE YOU? &nbsp;·&nbsp;</span>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="burger_retro.js"></script>
+<script>
+/* ── 버거 이미지 교체 (단일 img, 겹침 없음) ─────────────── */
+(function () {
+  var TOTAL    = 5;    // images/Burgers/1.png ~ 10.png
+  var INTERVAL = 2200;  // 교체 주기 (ms)
+  var LEAVE_MS = 300;   // 나가는 페이드 시간
+
+  var stage = document.getElementById('burger-stage');
+  if (!stage) return;
+
+  // img 단 하나만 사용
+  var img = document.createElement('img');
+  img.className = 'b-layer';
+  img.alt = 'burger';
+  stage.appendChild(img);
+
+  var current = -1;
+  var busy    = false;
+
+  function randOther() {
+    var n;
+    do { n = Math.floor(Math.random() * TOTAL) + 1; } while (n === current);
+    return n;
+  }
+
+  function showFirst() {
+    var n = randOther();
+    current = n;
+    img.src = 'images/Burgers/' + n + '.png';
+    img.classList.add('visible');
+  }
+
+  function swap() {
+    if (busy) return;
+    busy = true;
+
+    var next = randOther();
+
+    // 1) 현재 이미지 페이드아웃
+    img.classList.remove('visible', 'entering');
+    img.classList.add('leaving');
+
+    // 2) 페이드아웃 완료 후 src 교체 → 페이드인
+    setTimeout(function () {
+      // 새 이미지 미리 로드
+      var preload = new Image();
+      preload.onload = preload.onerror = function () {
+        current = next;
+        img.src = preload.src;
+        img.classList.remove('leaving');
+        img.classList.add('entering');
+
+        // 3) 진입 애니메이션 끝나면 idle로 전환
+        img.addEventListener('animationend', function h() {
+          img.removeEventListener('animationend', h);
+          img.classList.remove('entering');
+          img.classList.add('visible');
+          busy = false;
+        });
+      };
+      preload.src = 'images/Burgers/' + next + '.png';
+    }, LEAVE_MS);
+  }
+
+  showFirst();
+  setInterval(swap, INTERVAL);
+})();
+</script></body>
+</html>
